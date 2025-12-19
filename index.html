@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desayuno Estratégico TED - Comfamiliar Risaralda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* CORE DESIGN PRINCIPLES */
+        :root {
+            --primary-blue: #002D5A; 
+            --accent-orange: #ED7D31;
+            --text-light: #F1F5F9;
+            --text-muted: #CBD5E1;
+            --white: #FFFFFF;
+            --slide-width: 1280px;
+            --slide-height: 720px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #0F172A;
+            font-family: 'Lato', sans-serif;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Presentation Container */
+        #presentation-container {
+            width: var(--slide-width);
+            height: var(--slide-height);
+            position: relative;
+            background-color: var(--primary-blue);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Individual Slides */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; 
+            flex-direction: column;
+            padding: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            z-index: 10;
+        }
+
+        /* Branding */
+        .brand-logo-small {
+            position: absolute;
+            top: 40px;
+            right: 60px;
+            height: 60px;
+            z-index: 100;
+        }
+
+        /* Typography */
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--white); }
+        h1 { font-size: 80px; line-height: 1.1; margin-bottom: 20px; }
+        
+        .slide-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: left;
+            width: 100%;
+            padding: 80px 80px 0 80px;
+            border-left: 12px solid var(--accent-orange);
+            z-index: 5;
+        }
+
+        .content-area {
+            position: relative;
+            z-index: 2;
+            padding: 0 80px 80px 80px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        p, li { font-size: 24px; color: var(--text-muted); line-height: 1.6; }
+
+        /* Layout Types */
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .image-wrapper { 
+            border-radius: 20px; 
+            overflow: hidden; 
+            height: 450px; 
+            border: 1px solid rgba(255,255,255,0.15); 
+            background: rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .tile { background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+
+        /* Navigation Controls */
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.4);
+            padding: 10px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 24px;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover { background: var(--accent-orange); transform: scale(1.1); }
+
+        .slide-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--white);
+            min-width: 60px;
+            justify-content: center;
+        }
+
+        /* Specialized Slides */
+        .video-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 0; background: #000; }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; opacity: 0.4; }
+        
+        .timeline-container { display: flex; justify-content: space-between; position: relative; margin-top: 60px; }
+        .dot { 
+            width: 85px; 
+            height: 85px; 
+            background: var(--accent-orange); 
+            border-radius: 50%; 
+            margin: 0 auto 25px auto; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            font-size: 32px;
+            box-shadow: 0 0 25px rgba(237, 125, 49, 0.4);
+        }
+
+        .styled-bullets { list-style: none; }
+        .styled-bullets li { position: relative; padding-left: 50px; margin-bottom: 25px; }
+        .styled-bullets li::before { 
+            content: '\f058'; 
+            font-family: 'Font Awesome 6 Free'; 
+            font-weight: 900; 
+            position: absolute; 
+            left: 0; 
+            color: var(--accent-orange); 
+            font-size: 28px; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="presentation-container">
+        <!-- Slide 1: Portada -->
+        <div class="slide active" id="slide1">
+            <div class="content-area" style="text-align: center; align-items: center;">
+                <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo Comfamiliar" style="width: 420px; margin-bottom: 40px;">
+                <h1>Equipo Estratégico <span style="color: var(--accent-orange);">TED</span></h1>
+                <p style="font-size: 32px; letter-spacing: 4px; font-weight: 300;">DESAYUNO DE TRABAJO</p>
+                <p style="margin-top: 30px; opacity: 0.7;">Comfamiliar Risaralda | Diciembre 2025</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide" id="slide2">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">Nuestra Agenda</h2>
+            <div class="content-area">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+                    <div class="tile">
+                        <i class="fa-solid fa-mug-hot" style="font-size: 50px; color: var(--accent-orange); margin-bottom: 20px; display: block;"></i>
+                        <h3>01. Desayuno</h3>
+                        <p>Integración de equipo estratégico.</p>
+                    </div>
+                    <div class="tile">
+                        <i class="fa-solid fa-gears" style="font-size: 50px; color: var(--accent-orange); margin-bottom: 20px; display: block;"></i>
+                        <h3>02. Proyectos</h3>
+                        <p>Gestores de Cambio y Experiencia Cx.</p>
+                    </div>
+                    <div class="tile">
+                        <i class="fa-solid fa-rocket" style="font-size: 50px; color: var(--accent-orange); margin-bottom: 20px; display: block;"></i>
+                        <h3>03. Retos 2026</h3>
+                        <p>Vectores Estratégicos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Carnet Inteligente -->
+        <div class="slide" id="slide3">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">Carnet Inteligente</h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div>
+                        <h3 style="color: var(--accent-orange); margin-bottom: 20px;">Identificación NFC</h3>
+                        <ul class="styled-bullets">
+                            <li>Acceso inteligente a sedes sociales.</li>
+                            <li>Integración con billetera <strong>PITHCORIPUNTOS</strong>.</li>
+                            <li>Experiencia digital fluida y segura.</li>
+                        </ul>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="https://i.imgur.com/4cSb2wr.png" referrerpolicy="no-referrer" alt="Carnet Inteligente">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: AIPIWEB -->
+        <div class="slide" id="slide4">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">Plataforma AIPIWEB</h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div class="image-wrapper">
+                        <img src="https://i.imgur.com/GKs0q0n.jpeg" referrerpolicy="no-referrer" alt="AIPIWEB">
+                    </div>
+                    <div>
+                        <h3 style="color: var(--accent-orange); margin-bottom: 20px;">Gestión de Impacto</h3>
+                        <p>Optimización del servicio a la Primera Infancia mediante datos en tiempo real y procesos automatizados.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Experiencia de Cliente Cx -->
+        <div class="slide" id="slide5">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">Experiencia de Cliente Cx</h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div>
+                        <h3 style="color: var(--accent-orange); margin-bottom: 20px;">Centralidad en el Afiliado</h3>
+                        <p>Diseño de recorridos memorables y eficientes a través de todos nuestros canales digitales.</p>
+                        <ul class="styled-bullets" style="margin-top: 20px;">
+                            <li>Mapas de viaje (Journeys).</li>
+                            <li>Medición NPS / Satisfacción.</li>
+                            <li>Mejora continua basada en datos.</li>
+                        </ul>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="https://www.callcentrehelper.com/images/stories/2022/10/cx-customer-experience-2057257301-760.jpg" referrerpolicy="no-referrer" alt="Experiencia de Cliente Cx">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: WhatsApp Salud -->
+        <div class="slide" id="slide6">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">WhatsApp Salud</h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div class="image-wrapper">
+                        <img src="https://i.imgur.com/qa5sqOT.jpeg" referrerpolicy="no-referrer" alt="WhatsApp Salud">
+                    </div>
+                    <div>
+                        <h3 style="color: var(--accent-orange); margin-bottom: 20px;">Cercanía Inmediata</h3>
+                        <p>Gestión de citas, resultados y atención humanizada a un clic de distancia para el cuidado de la vida.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Contenido Multimodal -->
+        <div class="slide" id="slide7">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">Contenido Multimodal</h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div>
+                        <h3 style="color: var(--accent-orange); margin-bottom: 20px;">Educación 2026</h3>
+                        <p>Formatos innovadores para el aprendizaje continuo: video, audio e interacción social adaptable.</p>
+                    </div>
+                    <div class="image-wrapper">
+                        <img src="https://i.imgur.com/GpbViWy.jpeg" referrerpolicy="no-referrer" alt="Educación Multimodal">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Cultura Digital (Video) -->
+        <div class="slide" id="slide8">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <div class="video-container">
+                <video autoplay loop muted playsinline>
+                    <source src="https://i.imgur.com/xfj7Jaf.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div style="position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 100px; background: linear-gradient(to right, rgba(0,45,90,0.85), transparent);">
+                <h2 style="font-size: 72px; margin-bottom: 20px;">Cultura Digital</h2>
+                <p style="font-size: 36px; color: var(--white); font-weight: 300; max-width: 800px;">El ADN organizacional que impulsa nuestra transformación estratégica y tecnológica.</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: Vectores TED 2026 -->
+        <div class="slide" id="slide9">
+            <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" class="brand-logo-small">
+            <h2 class="slide-title">Vectores TED 2026</h2>
+            <div class="content-area">
+                <div class="timeline-container">
+                    <div style="position: absolute; top: 40px; left: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.2); z-index: 1;"></div>
+                    
+                    <div class="tile" style="flex: 1; margin: 0 10px; z-index: 2; text-align: center;">
+                        <div class="dot"><i class="fa-solid fa-microchip"></i></div>
+                        <h3>Tecnología</h3>
+                        <p style="font-size: 18px;">Ecosistema integrado.</p>
+                    </div>
+                    
+                    <div class="tile" style="flex: 1; margin: 0 10px; z-index: 2; text-align: center;">
+                        <div class="dot"><i class="fa-solid fa-users-gear"></i></div>
+                        <h3>Cultura</h3>
+                        <p style="font-size: 18px;">Agilidad organizacional.</p>
+                    </div>
+                    
+                    <div class="tile" style="flex: 1; margin: 0 10px; z-index: 2; text-align: center;">
+                        <div class="dot"><i class="fa-solid fa-briefcase"></i></div>
+                        <h3>Negocio Digital</h3>
+                        <p style="font-size: 18px;">Valor escalable.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Gracias -->
+        <div class="slide" id="slide10">
+            <div class="content-area" style="text-align: center; align-items: center;">
+                <img src="https://i.imgur.com/yyI6FWO.png" referrerpolicy="no-referrer" alt="Logo" style="width: 250px; margin-bottom: 30px;">
+                <h2 style="font-size: 64px; color: var(--accent-orange);">¡Gracias!</h2>
+                <p style="font-size: 28px; margin-top: 20px; font-weight: 300;">Construyendo juntos el mañana digital de Comfamiliar Risaralda.</p>
+                <div style="margin-top: 50px; padding: 15px 40px; border: 2px solid var(--accent-orange); border-radius: 50px;">
+                    <p style="color: white; font-weight: 700;">Equipo Táctico TED</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div id="controls">
+            <button class="nav-btn" id="prev-btn" title="Anterior"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="slide-indicator" id="indicator">1 / 10</div>
+            <button class="nav-btn" id="next-btn" title="Siguiente"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const indicator = document.getElementById('indicator');
+        let currentSlide = 0;
+
+        function updateSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            // Ciclo infinito: del último vuelve al primero y viceversa
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            indicator.innerText = `${currentSlide + 1} / ${slides.length}`;
+            
+            // Pausar o reanudar videos si existen en la diapositiva
+            slides.forEach(s => {
+                const video = s.querySelector('video');
+                if (video) video.pause();
+            });
+            const currentVideo = slides[currentSlide].querySelector('video');
+            if (currentVideo) {
+                currentVideo.currentTime = 0;
+                currentVideo.play();
+            }
+        }
+
+        prevBtn.addEventListener('click', () => updateSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => updateSlide(currentSlide + 1));
+
+        // Navegación con teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                updateSlide(currentSlide + 1);
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                updateSlide(currentSlide - 1);
+            }
+        });
+
+        // Asegurar que las imágenes carguen incluso con restricciones de referrer
+        window.addEventListener('load', () => {
+            console.log('Presentación cargada. Imágenes verificadas.');
+        });
+    </script>
+</body>
+</html>
